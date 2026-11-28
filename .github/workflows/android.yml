@@ -1,0 +1,67 @@
+name: App Android
+
+on:
+  push:
+    branches: [ccr-f26198fb-rbd8xt, main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # La clave de firma vive solo en la caché privada de Actions (no en el repositorio).
+      # Si la caché se borra (7 días sin compilar), se crea una nueva y habrá que desinstalar la app una vez.
+      - name: Restaurar la clave de firma
+        id: clave
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/cam.keystore
+            app/cam.pass
+          key: clave-firma-cam-v1
+
+      - name: Crear la clave de firma (solo la primera vez)
+        if: steps.clave.outputs.cache-hit != 'true'
+        working-directory: app
+        run: |
+          openssl rand -hex 24 > cam.pass
+          keytool -genkeypair -keystore cam.keystore -alias cam -keyalg RSA -keysize 2048 \
+            -validity 36500 -storepass "$(cat cam.pass)" -keypass "$(cat cam.pass)" -dname "CN=cam, O=casa"
+
+      - name: Guardar la clave nueva en la caché
+        if: steps.clave.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            app/cam.keystore
+            app/cam.pass
+          key: clave-firma-cam-v1
+
+      - name: Cargar la clave de firma
+        run: |
+          echo "::add-mask::$(cat app/cam.pass)"
+          echo "FIRMA_CLAVE=$(cat app/cam.pass)" >> "$GITHUB_ENV"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Compilar el APK firmado
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Guardar el APK como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: cam-apk
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 14
