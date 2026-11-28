@@ -106,6 +106,7 @@ fun PantallaLista(
 private val RUTAS = listOf(
     "/live/ch00_0", "/live/ch00_1", "/stream1", "/onvif1", "/h264",
     "/Streaming/Channels/101", "/cam/realmonitor?channel=1&subtype=0",
+    "/user=admin&password=&channel=1&stream=0.sdp?real_stream",
 )
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -134,6 +135,14 @@ fun PantallaEditar(base: Camara, onAtras: () -> Unit, onGuardar: (Camara) -> Uni
             Modifier.padding(margen).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            Text("Plantillas:")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { puerto = "554"; ruta = "/live/ch00_0"; puertoOnvif = "80"; url = "" }) { Text("V380 / genérica") }
+                OutlinedButton(onClick = {
+                    puerto = "554"; puertoOnvif = "8899"; url = ""
+                    ruta = "/user=${usuario.ifBlank { "admin" }}&password=$clave&channel=1&stream=0.sdp?real_stream"
+                }) { Text("ICSee / XMEye") }
+            }
             OutlinedTextField(nombre, { nombre = it }, label = { Text("Nombre") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             OutlinedTextField(host, { host = it }, label = { Text("IP o dominio (ej. 192.168.1.50)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             OutlinedTextField(
