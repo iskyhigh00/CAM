@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -56,6 +57,7 @@ fun PantallaLista(
     onEditar: (Camara) -> Unit,
     onNueva: () -> Unit,
     onBuscar: () -> Unit,
+    onEmparejar: () -> Unit,
     onBorrar: (Camara) -> Unit,
 ) {
     var porBorrar by remember { mutableStateOf<Camara?>(null) }
@@ -64,6 +66,7 @@ fun PantallaLista(
             TopAppBar(
                 title = { Text("Mis cámaras") },
                 actions = {
+                    IconButton(onClick = onEmparejar) { Icon(Icons.Default.Settings, "Emparejar cámara nueva") }
                     IconButton(onClick = onBuscar) { Icon(Icons.Default.Search, "Buscar en la red") }
                 },
             )
@@ -248,6 +251,57 @@ fun PantallaBuscar(onAtras: () -> Unit, onElegir: (String) -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PantallaEmparejar(onAtras: () -> Unit, onListo: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var ssid by rememberSaveable { mutableStateOf("") }
+    var clave by rememberSaveable { mutableStateOf("") }
+    var enviando by remember { mutableStateOf(false) }
+    var vuelta by remember { mutableStateOf(0) }
+    var mensaje by remember { mutableStateOf("") }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Emparejar cámara nueva") },
+                navigationIcon = { IconButton(onClick = onAtras) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Atrás") } },
+            )
+        },
+    ) { margen ->
+        Column(
+            Modifier.padding(margen).padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("Para cámaras ICSee / XMEye (Xiongmai). Enciende la cámara reseteada, espera a que hable y que esté en modo emparejamiento.")
+            Text("Conecta el teléfono al Wi-Fi de 2,4 GHz al que quieres unir la cámara y escribe sus datos:")
+            OutlinedTextField(ssid, { ssid = it }, label = { Text("Nombre del Wi-Fi (2,4 GHz)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            OutlinedTextField(
+                clave, { clave = it }, label = { Text("Contraseña del Wi-Fi") }, modifier = Modifier.fillMaxWidth(),
+                singleLine = true, visualTransformation = PasswordVisualTransformation(),
+            )
+            Text("Aviso: este método envía la contraseña sin cifrar por el aire. Úsalo en tu casa.")
+            Button(
+                enabled = !enviando && ssid.isNotBlank() && clave.isNotBlank(),
+                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    enviando = true; mensaje = ""
+                    scope.launch {
+                        mensaje = runCatching {
+                            XmQuickConfig.enviar(ctx, ssid, clave) { vuelta = it }
+                            "Enviado. Espera 1–2 minutos a que la cámara se conecte y luego busca en la red."
+                        }.getOrElse { "Error: ${it.message}" }
+                        enviando = false
+                    }
+                },
+            ) { Text(if (enviando) "Enviando… $vuelta/20" else "Enviar datos a la cámara") }
+            if (mensaje.isNotEmpty()) Text(mensaje)
+            OutlinedButton(onClick = onListo, modifier = Modifier.fillMaxWidth()) { Text("Buscar cámaras en la red") }
         }
     }
 }

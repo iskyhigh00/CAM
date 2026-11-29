@@ -56,4 +56,5 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.videolan.android:libvlc-all:3.6.0")
+    testImplementation("junit:junit:4.13.2")
 }

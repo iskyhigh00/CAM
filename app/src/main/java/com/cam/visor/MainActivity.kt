@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 sealed interface Pantalla {
     data object Lista : Pantalla
     data object Buscar : Pantalla
+    data object Emparejar : Pantalla
     data class Editar(val base: Camara, val esNueva: Boolean) : Pantalla
     data class Ver(val camara: Camara) : Pantalla
 }
@@ -49,8 +50,10 @@ fun App(almacen: Almacen) {
             onEditar = { pantalla = Pantalla.Editar(it, false) },
             onNueva = { pantalla = Pantalla.Editar(Camara(), true) },
             onBuscar = { pantalla = Pantalla.Buscar },
+            onEmparejar = { pantalla = Pantalla.Emparejar },
             onBorrar = { camaras.remove(it); almacen.guardar(camaras.toList()) },
         )
+        Pantalla.Emparejar -> PantallaEmparejar(onAtras = { pantalla = Pantalla.Lista }, onListo = { pantalla = Pantalla.Buscar })
         Pantalla.Buscar -> PantallaBuscar(
             onAtras = { pantalla = Pantalla.Lista },
             onElegir = { ip -> pantalla = Pantalla.Editar(Camara(nombre = "Cámara $ip", host = ip), true) },
