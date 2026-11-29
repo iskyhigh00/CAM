@@ -111,6 +111,9 @@ fun Visor(camara: Camara, onAtras: () -> Unit) {
 
     LaunchedEffect(vista) {
         val v = vista ?: return@LaunchedEffect
+        // Si la vista se recreó (p. ej. al girar la pantalla), hay que soltar la anterior antes de asignar la nueva.
+        player.stop()
+        runCatching { player.detachViews() }
         player.attachViews(v, null, false, true)
         val media = Media(libVLC, android.net.Uri.parse(camara.url()))
         media.setHWDecoderEnabled(true, false)
