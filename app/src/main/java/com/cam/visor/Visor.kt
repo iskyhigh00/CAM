@@ -94,7 +94,10 @@ fun Visor(camara: Camara, onAtras: () -> Unit) {
         player.setEventListener { e ->
             when (e.type) {
                 MediaPlayer.Event.Playing -> estado = ""
-                MediaPlayer.Event.EncounteredError -> estado = "No se pudo conectar. Revisa IP, usuario, contraseña y ruta."
+                MediaPlayer.Event.EncounteredError -> {
+                    estado = "No se pudo conectar. Probando la cámara…"
+                    scope.launch { estado = "No se pudo conectar.\n\n" + Diagnostico.probar(camara) }
+                }
                 MediaPlayer.Event.EndReached -> estado = "Se cortó la transmisión."
                 MediaPlayer.Event.Buffering -> if (e.buffering < 100f && estado.isNotEmpty()) estado = "Cargando…"
             }
