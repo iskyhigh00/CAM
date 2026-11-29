@@ -78,3 +78,5 @@ jobs:
           gh release view app-latest >/dev/null 2>&1 || gh release create app-latest --prerelease \
             --title "Última versión" --notes "APK más reciente de la app Cámara."
           gh release upload app-latest cam.apk --clobber
+          # La app lee este número para saber si hay una versión más nueva.
+          gh release edit app-latest --notes "APK más reciente de la app Cámara. build ${{ github.run_number }}"

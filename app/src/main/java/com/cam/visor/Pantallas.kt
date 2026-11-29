@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
@@ -58,6 +59,7 @@ fun PantallaLista(
     onNueva: () -> Unit,
     onBuscar: () -> Unit,
     onEmparejar: () -> Unit,
+    onActualizar: () -> Unit,
     onBorrar: (Camara) -> Unit,
 ) {
     var porBorrar by remember { mutableStateOf<Camara?>(null) }
@@ -66,6 +68,7 @@ fun PantallaLista(
             TopAppBar(
                 title = { Text("Mis cámaras") },
                 actions = {
+                    IconButton(onClick = onActualizar) { Icon(Icons.Default.Refresh, "Buscar actualización de la app") }
                     IconButton(onClick = onEmparejar) { Icon(Icons.Default.Settings, "Emparejar cámara nueva") }
                     IconButton(onClick = onBuscar) { Icon(Icons.Default.Search, "Buscar en la red") }
                 },

@@ -47,6 +47,8 @@ class MainActivity : ComponentActivity() {
 fun App(almacen: Almacen) {
     val camaras = remember { mutableStateListOf<Camara>().apply { addAll(almacen.leer()) } }
     var pantalla by remember { mutableStateOf<Pantalla>(Pantalla.Lista) }
+    var actualizando by remember { mutableStateOf(false) }
+    if (actualizando) DialogoActualizar(onCerrar = { actualizando = false })
 
     BackHandler(enabled = pantalla != Pantalla.Lista) { pantalla = Pantalla.Lista }
 
@@ -88,6 +90,7 @@ fun App(almacen: Almacen) {
             onNueva = { pantalla = Pantalla.Editar(Camara(), true) },
             onBuscar = { pantalla = Pantalla.Buscar },
             onEmparejar = { pantalla = Pantalla.Emparejar },
+            onActualizar = { actualizando = true },
             onBorrar = { camaras.remove(it); almacen.guardar(camaras.toList()) },
         )
         Pantalla.Emparejar -> PantallaEmparejar(onAtras = { pantalla = Pantalla.Lista }, onListo = { pantalla = Pantalla.Buscar })
